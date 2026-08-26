@@ -2,7 +2,7 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.helpers import config_validation as cv
 
 from .const import DOMAIN
@@ -23,6 +23,15 @@ SERVICE_SCHEMA = vol.Schema(
 SERVICES = ("mark_used", "mark_unused")
 
 
+@callback
+def _apply_to_sensors(hass: HomeAssistant, method_name: str, call: ServiceCall) -> None:
+    code = call.data.get("code")
+    voucher_id = call.data.get("id")
+    for entry_data in hass.data.get(DOMAIN, {}).values():
+        if sensor := entry_data.get("sensor"):
+            getattr(sensor, method_name)(voucher_id=voucher_id, code=code)
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = FarmfoodsCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
@@ -34,20 +43,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
-    def _apply_to_sensors(method_name: str, call: ServiceCall) -> None:
-        code = call.data.get("code")
-        voucher_id = call.data.get("id")
-        for entry_data in hass.data[DOMAIN].values():
-            sensor = entry_data.get("sensor")
-            if sensor:
-                getattr(sensor, method_name)(voucher_id=voucher_id, code=code)
-
     for service_name in SERVICES:
         if not hass.services.has_service(DOMAIN, service_name):
+            def _handler(call: ServiceCall, name: str = service_name) -> None:
+                _apply_to_sensors(hass, name, call)
+
             hass.services.async_register(
                 DOMAIN,
                 service_name,
-                lambda call, m=service_name: _apply_to_sensors(m, call),
+                callback(_handler),
                 schema=SERVICE_SCHEMA,
             )
 

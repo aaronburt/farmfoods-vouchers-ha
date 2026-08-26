@@ -36,11 +36,7 @@ class FarmfoodsCalendarEntity(
 
     @property
     def event(self) -> CalendarEvent | None:
-        events = self._get_events_list()
-        if not events:
-            return None
-        events.sort(key=lambda x: x.start)
-        return events[0]
+        return min(self._get_events_list(), key=lambda x: x.start, default=None)
 
     def _get_events_list(self) -> list[CalendarEvent]:
         events = []
@@ -81,11 +77,8 @@ class FarmfoodsCalendarEntity(
     async def async_get_events(
         self, hass: HomeAssistant, start_date: datetime, end_date: datetime
     ) -> list[CalendarEvent]:
-        start_d = start_date.date()
-        end_d = end_date.date()
-
-        filtered_events = []
-        for event in self._get_events_list():
-            if event.start < end_d and event.end > start_d:
-                filtered_events.append(event)
-        return filtered_events
+        start_d, end_d = start_date.date(), end_date.date()
+        return [
+            event for event in self._get_events_list()
+            if event.start < end_d and event.end > start_d
+        ]

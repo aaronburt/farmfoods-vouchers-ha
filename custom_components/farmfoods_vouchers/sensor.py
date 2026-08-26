@@ -38,8 +38,7 @@ class FarmfoodsVouchersSensor(
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
-        last_state = await self.async_get_last_state()
-        if last_state:
+        if last_state := await self.async_get_last_state():
             self._used_voucher_ids = {
                 v["id"]
                 for v in (last_state.attributes.get("vouchers") or [])
@@ -49,32 +48,18 @@ class FarmfoodsVouchersSensor(
     @callback
     def _handle_coordinator_update(self) -> None:
         if self.coordinator.data:
-            current_ids = {v["id"] for v in self.coordinator.data}
-            self._used_voucher_ids &= current_ids
+            self._used_voucher_ids &= {v["id"] for v in self.coordinator.data}
         self.async_write_ha_state()
 
     @property
     def native_value(self) -> int:
-        if not self.coordinator.data:
-            return 0
-        return sum(
-            1 for v in self.coordinator.data if v["id"] not in self._used_voucher_ids
-        )
+        data = self.coordinator.data or []
+        return sum(1 for v in data if v["id"] not in self._used_voucher_ids)
 
     @property
     def extra_state_attributes(self) -> dict:
         data = self.coordinator.data or []
-        vouchers = [
-            {
-                "id": v["id"],
-                "code": v["code"],
-                "discount": v["discount"],
-                "valid_from": v["valid_from"],
-                "expires": v["expires"],
-                "used": v["id"] in self._used_voucher_ids,
-            }
-            for v in data
-        ]
+        vouchers = [{**v, "used": v["id"] in self._used_voucher_ids} for v in data]
         return {
             "vouchers": vouchers,
             "total_vouchers": len(data),
@@ -87,27 +72,34 @@ class FarmfoodsVouchersSensor(
         if voucher_id:
             return voucher_id
         if code:
-            for voucher in self.coordinator.data or []:
-                if voucher["code"] == code:
-                    return voucher["id"]
+            return next(
+                (v["id"] for v in (self.coordinator.data or []) if v["code"] == code),
+                None,
+            )
         return None
 
+    @callback
+    def _set_voucher_used(
+        self, voucher_id: str | None, code: str | None, used: bool
+    ) -> bool:
+        target_id = self._resolve_voucher_id(voucher_id, code)
+        if not target_id or (target_id in self._used_voucher_ids) == used:
+            return False
+        if used:
+            self._used_voucher_ids.add(target_id)
+        else:
+            self._used_voucher_ids.discard(target_id)
+        self.async_write_ha_state()
+        return True
+
+    @callback
     def mark_used(
         self, voucher_id: str | None = None, code: str | None = None
     ) -> bool:
-        target_id = self._resolve_voucher_id(voucher_id, code)
-        if target_id and target_id not in self._used_voucher_ids:
-            self._used_voucher_ids.add(target_id)
-            self.async_write_ha_state()
-            return True
-        return False
+        return self._set_voucher_used(voucher_id, code, used=True)
 
+    @callback
     def mark_unused(
         self, voucher_id: str | None = None, code: str | None = None
     ) -> bool:
-        target_id = self._resolve_voucher_id(voucher_id, code)
-        if target_id and target_id in self._used_voucher_ids:
-            self._used_voucher_ids.discard(target_id)
-            self.async_write_ha_state()
-            return True
-        return False
+        return self._set_voucher_used(voucher_id, code, used=False)

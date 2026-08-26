@@ -3,10 +3,11 @@ from urllib.parse import parse_qs, urlparse
 
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import CONF_VOUCHER_URL, DOMAIN, REQUIRED_URL_PARAMS
-from .parser import active_vouchers_section_exists
+from .parser import parse_vouchers
 
 STEP_USER_DATA_SCHEMA = vol.Schema({
     vol.Required(CONF_VOUCHER_URL): str,
@@ -39,7 +40,7 @@ class FarmfoodsVouchersConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             response.raise_for_status()
                             html = await response.text()
 
-                    if not active_vouchers_section_exists(html):
+                    if not parse_vouchers(html):
                         errors[CONF_VOUCHER_URL] = "invalid_url"
                     else:
                         email = params["email_address"][0]
@@ -49,7 +50,7 @@ class FarmfoodsVouchersConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             title=f"Farmfoods ({email})",
                             data={CONF_VOUCHER_URL: url},
                         )
-                except config_entries.AbortFlow:
+                except AbortFlow:
                     raise
                 except Exception:
                     errors[CONF_VOUCHER_URL] = "cannot_connect"

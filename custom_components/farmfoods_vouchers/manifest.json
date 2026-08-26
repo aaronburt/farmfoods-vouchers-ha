@@ -8,8 +8,5 @@
   "documentation": "https://github.com/aaronburt/farmfoods_vouchers_ha",
   "issue_tracker": "https://github.com/aaronburt/farmfoods_vouchers_ha/issues",
   "version": "1.2.0",
-  "iot_class": "cloud_polling",
-  "requirements": [
-    "beautifulsoup4==4.12.3"
-  ]
+  "iot_class": "cloud_polling"
 }
