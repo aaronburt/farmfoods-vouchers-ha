@@ -1,6 +1,10 @@
+<p align="center">
+  <img src="custom_components/farmfoods_vouchers/brand/icon.png" alt="Farmfoods Vouchers" width="128" height="128">
+</p>
+
 # Farmfoods Vouchers — Home Assistant Integration
 
-> **Disclaimer:** This is an unofficial, community-maintained project and is not affiliated with, endorsed by, or associated with Farmfoods Ltd in any way. Use at your own risk. The Farmfoods name and logo are trademarks of their respective owners.
+> **Disclaimer:** This is an unofficial, community-maintained project and is not affiliated with, endorsed by, or associated with Farmfoods Ltd in any way. Use at your own risk. The Farmfoods name and trademarks are the property of their respective owners.
 
 Scrapes your personal Farmfoods voucher page and exposes a combined sensor entity of all active vouchers, with companion services to mark individual vouchers as used.
 
@@ -14,7 +18,7 @@ Scrapes your personal Farmfoods voucher page and exposes a combined sensor entit
 - Exposes a dedicated calendar entity displaying voucher validity periods as all-day events (prefixed with `[Used]` once marked as used)
 - The `used` flag status is restored and persists across Home Assistant restarts
 - Vouchers are automatically removed when they are no longer active/scraped on the Farmfoods website
-- Includes custom brand logo and icon support for the Home Assistant dashboard
+- Includes custom voucher logo and icon support for the Home Assistant dashboard
 - Refreshes at a randomized interval between 12 and 16 hours
 
 ## Requirements
@@ -105,5 +109,5 @@ By using this software, you agree to the following:
 *   **UK Data Protection Compliance (UK GDPR & DPA 2018):** This integration operates exclusively as a local tool within your Home Assistant installation. The maintainers do not collect, store, transmit, or process any personal data, and are neither a Data Controller nor a Data Processor under the UK GDPR. You retain sole custody and control of all personal data (including email addresses and voucher credentials) and are responsible for ensuring that your processing complies with the Data Protection Act 2018 and UK GDPR.
 *   **Use at your own risk:** This software is provided "as is", without warranty of any kind. The maintainers assume no liability for any issues, account bans, or consequences resulting from its use.
 *   **Web Scraping:** This integration automates the retrieval of your personal voucher data from the Farmfoods website. You are solely responsible for ensuring that your use of this integration complies with the Farmfoods website Terms of Service.
-*   **Trademarks:** The "Farmfoods" name, logos, and related trademarks are the property of Farmfoods Ltd or their respective owners. They are used here strictly for descriptive and identification purposes.
+*   **Trademarks:** The "Farmfoods" name and related trademarks are the property of Farmfoods Ltd or their respective owners. They are used here strictly for descriptive and identification purposes.
 *   **AI Assistance:** Parts of this project's code and documentation were generated with the assistance of AI to boost productivity. While reviewed for quality, please keep this in mind when using or contributing to the project.
