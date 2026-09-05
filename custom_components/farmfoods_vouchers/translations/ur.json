@@ -5,13 +5,15 @@
         "title": "Farmfoods واؤچرز",
         "description": "اپنی Farmfoods ای میل سے مکمل واؤچر URL چسپاں کریں۔ یہ اس طرح نظر آتا ہے:\nhttps://www.farmfoods.co.uk/Vouchers?campaign_id=...&id=...&email_address=...",
         "data": {
-          "voucher_url": "واؤچر URL"
+          "voucher_url": "واؤچر URL",
+          "authorize_request": "میں تصدیق کرتا ہوں کہ میں جائز وصول کنندہ ہوں، Computer Misuse Act 1990 اور یوکے ڈیٹا پروٹیکشن قوانین (UK GDPR) کے تحت اس اینڈ پوائنٹ پر درخواستوں کی اجازت دیتا ہوں، اور تمام قانونی دستبرداریوں کو قبول کرتا ہوں"
         }
       }
     },
     "error": {
       "cannot_connect": "Farmfoods واؤچر صفحے تک رسائی ممکن نہیں۔ اپنا انٹرنیٹ کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
-      "invalid_url": "URL میں ضروری پیرامیٹرز موجود نہیں ہیں یا یہ کسی درست Farmfoods واؤچر صفحے کی طرف اشارہ نہیں کرتا۔"
+      "invalid_url": "URL میں ضروری پیرامیٹرز موجود نہیں ہیں یا یہ کسی درست Farmfoods واؤچر صفحے کی طرف اشارہ نہیں کرتا۔",
+      "not_authorized": "آگے بڑھنے کے لیے آپ کو Computer Misuse Act 1990 اور یوکے ڈیٹا پروٹیکشن قوانین کے تحت اجازت کی تصدیق کرنی ہوگی۔"
     },
     "abort": {
       "already_configured": "یہ Farmfoods اکاؤنٹ پہلے سے ترتیب دیا گیا ہے۔"

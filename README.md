@@ -37,7 +37,8 @@ Scrapes your personal Farmfoods voucher page and exposes a combined sensor entit
    ```
    https://www.farmfoods.co.uk/Vouchers?campaign_id=...&id=...&email_address=...
    ```
-4. Click **Submit** — the integration validates the URL live before saving
+4. Confirm the authorization checkbox verifying that you are the legitimate account holder authorizing access and local data processing under UK law (Computer Misuse Act 1990 & UK GDPR)
+5. Click **Submit** — the integration validates the URL live before saving
 
 ## Entities
 
@@ -100,6 +101,8 @@ automation:
 This project is an unofficial, community-maintained integration and is **not affiliated with, endorsed by, or associated with Farmfoods Ltd** in any way. 
 
 By using this software, you agree to the following:
+*   **Computer Misuse Act 1990 Compliance:** The voucher URL contains personal authentication tokens and endpoint parameters (`campaign_id`, `id`, `email_address`). All requests made by this integration must be lawfully authorized by the legitimate account holder under the Computer Misuse Act 1990. By configuring this integration, you certify that you are the rightful recipient of the voucher URL and explicitly authorize this software to access your personal token endpoint on your behalf. Unauthorized access to endpoints or data belonging to others is strictly prohibited.
+*   **UK Data Protection Compliance (UK GDPR & DPA 2018):** This integration operates exclusively as a local tool within your Home Assistant installation. The maintainers do not collect, store, transmit, or process any personal data, and are neither a Data Controller nor a Data Processor under the UK GDPR. You retain sole custody and control of all personal data (including email addresses and voucher credentials) and are responsible for ensuring that your processing complies with the Data Protection Act 2018 and UK GDPR.
 *   **Use at your own risk:** This software is provided "as is", without warranty of any kind. The maintainers assume no liability for any issues, account bans, or consequences resulting from its use.
 *   **Web Scraping:** This integration automates the retrieval of your personal voucher data from the Farmfoods website. You are solely responsible for ensuring that your use of this integration complies with the Farmfoods website Terms of Service.
 *   **Trademarks:** The "Farmfoods" name, logos, and related trademarks are the property of Farmfoods Ltd or their respective owners. They are used here strictly for descriptive and identification purposes.

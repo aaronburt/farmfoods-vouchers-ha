@@ -5,13 +5,15 @@
         "title": "Farmfoods Vouchers",
         "description": "Paste the full voucher URL from your Farmfoods email. It looks like:\nhttps://www.farmfoods.co.uk/Vouchers?campaign_id=...&id=...&email_address=...",
         "data": {
-          "voucher_url": "Voucher URL"
+          "voucher_url": "Voucher URL",
+          "authorize_request": "I confirm I am the legitimate recipient, authorize requests to this endpoint under the Computer Misuse Act 1990 and UK Data Protection laws (UK GDPR), and accept all legal disclaimers"
         }
       }
     },
     "error": {
       "cannot_connect": "Unable to reach the Farmfoods voucher page. Check your internet connection and try again.",
-      "invalid_url": "The URL is missing required parameters or does not point to a valid Farmfoods voucher page."
+      "invalid_url": "The URL is missing required parameters or does not point to a valid Farmfoods voucher page.",
+      "not_authorized": "You must confirm authorization under the Computer Misuse Act 1990 and UK Data Protection laws to proceed."
     },
     "abort": {
       "already_configured": "This Farmfoods account is already configured."

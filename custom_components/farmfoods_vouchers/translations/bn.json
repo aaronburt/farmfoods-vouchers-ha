@@ -5,13 +5,15 @@
         "title": "Farmfoods ভাউচার",
         "description": "আপনার Farmfoods ইমেইল থেকে সম্পূর্ণ ভাউচার URL পেস্ট করুন। এটি দেখতে এরকম:\nhttps://www.farmfoods.co.uk/Vouchers?campaign_id=...&id=...&email_address=...",
         "data": {
-          "voucher_url": "ভাউচার URL"
+          "voucher_url": "ভাউচার URL",
+          "authorize_request": "আমি নিশ্চিত করছি যে আমি বৈধ প্রাপক, Computer Misuse Act 1990 এবং যুক্তরাজ্যের ডেটা সুরক্ষা আইন (UK GDPR) এর অধীনে এই এন্ডপয়েন্টে অনুরোধ অনুমোদন করছি এবং সমস্ত আইনি দাবিত্যাগ গ্রহণ করছি"
         }
       }
     },
     "error": {
       "cannot_connect": "Farmfoods ভাউচার পৃষ্ঠায় পৌঁছানো যাচ্ছে না। আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন এবং আবার চেষ্টা করুন।",
-      "invalid_url": "URL-এ প্রয়োজনীয় প্যারামিটার নেই বা এটি একটি বৈধ Farmfoods ভাউচার পৃষ্ঠায় নির্দেশ করছে না।"
+      "invalid_url": "URL-এ প্রয়োজনীয় প্যারামিটার নেই বা এটি একটি বৈধ Farmfoods ভাউচার পৃষ্ঠায় নির্দেশ করছে না।",
+      "not_authorized": "এগিয়ে যেতে আপনাকে অবশ্যই Computer Misuse Act 1990 এবং যুক্তরাজ্যের ডেটা সুরক্ষা আইনের অধীনে অনুমোদন নিশ্চিত করতে হবে।"
     },
     "abort": {
       "already_configured": "এই Farmfoods অ্যাকাউন্টটি ইতিমধ্যে কনফিগার করা হয়েছে।"

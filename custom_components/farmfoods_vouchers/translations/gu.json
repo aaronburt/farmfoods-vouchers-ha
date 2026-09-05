@@ -5,13 +5,15 @@
         "title": "Farmfoods વાઉચર્સ",
         "description": "તમારા Farmfoods ઈમેઈલમાંથી સંપૂર્ણ વાઉચર URL પેસ્ટ કરો. તે આના જેવું દેખાય છે:\nhttps://www.farmfoods.co.uk/Vouchers?campaign_id=...&id=...&email_address=...",
         "data": {
-          "voucher_url": "વાઉચર URL"
+          "voucher_url": "વાઉચર URL",
+          "authorize_request": "હું પુષ્ટિ કરું છું કે હું કાયદેસર પ્રાપ્તકર્તા છું, Computer Misuse Act 1990 અને યુકે ડેટા પ્રોટેક્શન કાયદા (UK GDPR) હેઠળ આ એન્ડપોઇન્ટ પર વિનંતીઓને અધિકૃત કરું છું અને તમામ કાનૂની અસ્વીકરણ સ્વીકારું છું"
         }
       }
     },
     "error": {
       "cannot_connect": "Farmfoods વાઉચર પૃષ્ઠ સુધી પહોંચવામાં અસમર્થ. તમારું ઈન્ટરનેટ કનેક્શન તપાસો અને ફરી પ્રયાસ કરો.",
-      "invalid_url": "URL માં જરૂરી પેરામીટર્સ ખૂટે છે અથવા તે માન્ય Farmfoods વાઉચર પૃષ્ઠ તરફ નિર્દેશ કરતું નથી."
+      "invalid_url": "URL માં જરૂરી પેરામીટર્સ ખૂટે છે અથવા તે માન્ય Farmfoods વાઉચર પૃષ્ઠ તરફ નિર્દેશ કરતું નથી.",
+      "not_authorized": "આગળ વધવા માટે તમારે Computer Misuse Act 1990 અને યુકે ડેટા પ્રોટેક્શન કાયદા હેઠળ અધિકૃતતાની પુષ્ટિ કરવી આવશ્યક છે."
     },
     "abort": {
       "already_configured": "આ Farmfoods એકાઉન્ટ પહેલેથી જ ગોઠવાયેલ છે."

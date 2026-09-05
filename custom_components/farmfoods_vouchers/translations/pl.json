@@ -5,13 +5,15 @@
         "title": "Farmfoods Vouchery",
         "description": "Wklej pełny adres URL vouchera z wiadomości e-mail od Farmfoods. Wygląda on tak:\nhttps://www.farmfoods.co.uk/Vouchers?campaign_id=...&id=...&email_address=...",
         "data": {
-          "voucher_url": "Adres URL vouchera"
+          "voucher_url": "Adres URL vouchera",
+          "authorize_request": "Potwierdzam, że jestem uprawnionym odbiorcą, upoważniam żądania do tego punktu końcowego zgodnie z Computer Misuse Act 1990 oraz brytyjskimi przepisami o ochronie danych (UK GDPR) i akceptuję wszystkie zastrzeżenia prawne"
         }
       }
     },
     "error": {
       "cannot_connect": "Nie można uzyskać dostępu do strony z voucherami Farmfoods. Sprawdź połączenie internetowe i spróbuj ponownie.",
-      "invalid_url": "Adres URL nie zawiera wymaganych parametrów lub nie prowadzi do prawidłowej strony z voucherami Farmfoods."
+      "invalid_url": "Adres URL nie zawiera wymaganych parametrów lub nie prowadzi do prawidłowej strony z voucherami Farmfoods.",
+      "not_authorized": "Musisz potwierdzić upoważnienie zgodnie z Computer Misuse Act 1990 oraz brytyjskimi przepisami o ochronie danych, aby kontynuować."
     },
     "abort": {
       "already_configured": "To konto Farmfoods jest już skonfigurowane."

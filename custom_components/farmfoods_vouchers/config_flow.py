@@ -6,11 +6,17 @@ from homeassistant import config_entries
 from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .const import CONF_VOUCHER_URL, DOMAIN, REQUIRED_URL_PARAMS
+from .const import (
+    CONF_AUTHORIZE_REQUEST,
+    CONF_VOUCHER_URL,
+    DOMAIN,
+    REQUIRED_URL_PARAMS,
+)
 from .parser import parse_vouchers
 
 STEP_USER_DATA_SCHEMA = vol.Schema({
     vol.Required(CONF_VOUCHER_URL): str,
+    vol.Required(CONF_AUTHORIZE_REQUEST, default=False): bool,
 })
 
 
@@ -23,7 +29,10 @@ class FarmfoodsVouchersConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
 
         if user_input is not None:
-            url = user_input[CONF_VOUCHER_URL].strip()
+            if not user_input.get(CONF_AUTHORIZE_REQUEST):
+                errors[CONF_AUTHORIZE_REQUEST] = "not_authorized"
+
+            url = user_input.get(CONF_VOUCHER_URL, "").strip()
             parsed_url = urlparse(url)
             params = parse_qs(parsed_url.query)
 
@@ -32,7 +41,8 @@ class FarmfoodsVouchersConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 or not REQUIRED_URL_PARAMS.issubset(params.keys())
             ):
                 errors[CONF_VOUCHER_URL] = "invalid_url"
-            else:
+
+            if not errors:
                 try:
                     session = async_get_clientsession(self.hass)
                     async with asyncio.timeout(15):
