@@ -23,7 +23,7 @@ Scrapes your personal Farmfoods voucher page and exposes a combined sensor entit
 
 ## Requirements
 
-- Home Assistant 2024.1.0 or newer
+- Home Assistant 2026.1.0 or newer
 - [HACS](https://hacs.xyz/) installed
 
 ## Installation

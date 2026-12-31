@@ -1,31 +1,33 @@
-import asyncio
-from urllib.parse import parse_qs, urlparse
+"""Config flow for Farmfoods Vouchers."""
+
+from typing import Any
+from urllib.parse import parse_qs
 
 import voluptuous as vol
 from homeassistant import config_entries
-from homeassistant.data_entry_flow import AbortFlow
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .api import VoucherFetchError, async_fetch_vouchers, parse_voucher_url
 from .const import (
     CONF_AUTHORIZE_REQUEST,
     CONF_VOUCHER_URL,
     DOMAIN,
     REQUIRED_URL_PARAMS,
 )
-from .parser import parse_vouchers
 
-STEP_USER_DATA_SCHEMA = vol.Schema({
-    vol.Required(CONF_VOUCHER_URL): str,
-    vol.Required(CONF_AUTHORIZE_REQUEST, default=False): bool,
-})
+STEP_USER_DATA_SCHEMA = vol.Schema(
+    {
+        vol.Required(CONF_VOUCHER_URL): str,
+        vol.Required(CONF_AUTHORIZE_REQUEST, default=False): bool,
+    }
+)
 
 
 class FarmfoodsVouchersConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def async_step_user(
-        self, user_input: dict | None = None
-    ) -> config_entries.FlowResult:
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
         errors: dict[str, str] = {}
 
         if user_input is not None:
@@ -33,37 +35,26 @@ class FarmfoodsVouchersConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors[CONF_AUTHORIZE_REQUEST] = "not_authorized"
 
             url = user_input.get(CONF_VOUCHER_URL, "").strip()
-            parsed_url = urlparse(url)
-            params = parse_qs(parsed_url.query)
-
-            if (
-                parsed_url.netloc.lower() not in ("farmfoods.co.uk", "www.farmfoods.co.uk")
-                or not REQUIRED_URL_PARAMS.issubset(params.keys())
-            ):
+            parsed_url = parse_voucher_url(url)
+            params = parse_qs(parsed_url.query) if parsed_url else {}
+            if not REQUIRED_URL_PARAMS.issubset(params):
                 errors[CONF_VOUCHER_URL] = "invalid_url"
 
-            if not errors:
+            if parsed_url and not errors:
                 try:
-                    session = async_get_clientsession(self.hass)
-                    async with asyncio.timeout(15):
-                        async with session.get(url) as response:
-                            response.raise_for_status()
-                            html = await response.text()
-
-                    if not parse_vouchers(html):
+                    if not await async_fetch_vouchers(self.hass, parsed_url):
                         errors[CONF_VOUCHER_URL] = "invalid_url"
-                    else:
-                        email = params["email_address"][0]
-                        await self.async_set_unique_id(email)
-                        self._abort_if_unique_id_configured()
-                        return self.async_create_entry(
-                            title=f"Farmfoods ({email})",
-                            data={CONF_VOUCHER_URL: url},
-                        )
-                except AbortFlow:
-                    raise
-                except Exception:
+                except VoucherFetchError:
                     errors[CONF_VOUCHER_URL] = "cannot_connect"
+
+            if not errors:
+                email = params["email_address"][0]
+                await self.async_set_unique_id(email)
+                self._abort_if_unique_id_configured()
+                return self.async_create_entry(
+                    title=f"Farmfoods ({email})",
+                    data={CONF_VOUCHER_URL: url},
+                )
 
         return self.async_show_form(
             step_id="user",

@@ -1,13 +1,14 @@
-import voluptuous as vol
+"""Farmfoods Vouchers integration."""
 
-from homeassistant.config_entries import ConfigEntry
+import voluptuous as vol
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.helpers import config_validation as cv
 
 from .const import DOMAIN
-from .coordinator import FarmfoodsCoordinator
+from .coordinator import FarmfoodsConfigEntry, FarmfoodsCoordinator
 
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.SENSOR, Platform.CALENDAR]
 
 SERVICE_SCHEMA = vol.Schema(
@@ -20,51 +21,41 @@ SERVICE_SCHEMA = vol.Schema(
     )
 )
 
-SERVICES = ("mark_used", "mark_unused")
+SERVICE_USED_STATE = {"mark_used": True, "mark_unused": False}
 
 
 @callback
-def _apply_to_sensors(hass: HomeAssistant, method_name: str, call: ServiceCall) -> None:
-    code = call.data.get("code")
-    voucher_id = call.data.get("id")
-    for entry_data in hass.data.get(DOMAIN, {}).values():
-        if sensor := entry_data.get("sensor"):
-            getattr(sensor, method_name)(voucher_id=voucher_id, code=code)
+def _handle_voucher_service(call: ServiceCall) -> None:
+    """Apply the requested usage state to loaded accounts."""
+    entry: FarmfoodsConfigEntry
+    for entry in call.hass.config_entries.async_loaded_entries(DOMAIN):
+        entry.runtime_data.async_set_voucher_used(
+            voucher_id=call.data.get("id"),
+            code=call.data.get("code"),
+            used=SERVICE_USED_STATE[call.service],
+        )
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: FarmfoodsConfigEntry) -> bool:
     coordinator = FarmfoodsCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
-
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
-        "coordinator": coordinator,
-        "sensor": None,
-    }
+    entry.runtime_data = coordinator
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
-    for service_name in SERVICES:
+    for service_name in SERVICE_USED_STATE:
         if not hass.services.has_service(DOMAIN, service_name):
-            def _handler(call: ServiceCall, name: str = service_name) -> None:
-                _apply_to_sensors(hass, name, call)
-
             hass.services.async_register(
-                DOMAIN,
-                service_name,
-                callback(_handler),
-                schema=SERVICE_SCHEMA,
+                DOMAIN, service_name, _handle_voucher_service, schema=SERVICE_SCHEMA
             )
 
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: FarmfoodsConfigEntry) -> bool:
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if unload_ok:
-        hass.data[DOMAIN].pop(entry.entry_id)
-
-    if not hass.data[DOMAIN]:
-        for service_name in SERVICES:
+    if unload_ok and not hass.config_entries.async_loaded_entries(DOMAIN):
+        for service_name in SERVICE_USED_STATE:
             if hass.services.has_service(DOMAIN, service_name):
                 hass.services.async_remove(DOMAIN, service_name)
 
