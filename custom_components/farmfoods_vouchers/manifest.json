@@ -5,8 +5,8 @@
     "@aaronburt"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/aaronburt/farmfoods_vouchers_ha",
-  "issue_tracker": "https://github.com/aaronburt/farmfoods_vouchers_ha/issues",
+  "documentation": "https://github.com/aaronburt/farmfoods-vouchers-ha",
+  "issue_tracker": "https://github.com/aaronburt/farmfoods-vouchers-ha/issues",
   "version": "1.2.0",
   "iot_class": "cloud_polling"
 }

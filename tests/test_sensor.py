@@ -4,42 +4,19 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 
 from custom_components.farmfoods_vouchers.const import CONF_VOUCHER_URL, DOMAIN
 
-VALID_URL = "https://www.farmfoods.co.uk/Vouchers?campaign_id=123&id=456&email_address=user@example.com"
-HTML_WITH_VOUCHERS = """
-<div id="active_vouchers">
-  <div class="well">
-    <h3>AB-12-CD-34</h3>
-    <h4 style="color:red">£5 off</h4>
-    <h4>Valid From: 01/01/2026</h4>
-    <h4>Expires: 31/01/2026</h4>
-  </div>
-  <div class="well">
-    <h3>EF-56-GH-78</h3>
-    <h4 style="color:red">£2.50 off</h4>
-    <h4>Valid From: 01/01/2026</h4>
-    <h4>Expires: 31/01/2026</h4>
-  </div>
-</div>
-"""
+from . import HTML_WITH_VOUCHERS, SENSOR, VALID_URL
 
 
 async def test_sensor_state_and_services(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
 ) -> None:
     aioclient_mock.get(VALID_URL, text=HTML_WITH_VOUCHERS)
-
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        title="Farmfoods (user@example.com)",
-        unique_id="user@example.com",
-        data={CONF_VOUCHER_URL: VALID_URL},
-    )
-    entry.add_to_hass(hass)
-
-    await hass.config_entries.async_setup(entry.entry_id)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
 
-    sensor = hass.states.get("sensor.farmfoods_user_example_com_vouchers")
+    sensor = hass.states.get(SENSOR)
     assert sensor is not None
     assert sensor.state == "2"
     assert sensor.attributes["total_vouchers"] == 2
@@ -52,7 +29,7 @@ async def test_sensor_state_and_services(
         blocking=True,
     )
 
-    sensor = hass.states.get("sensor.farmfoods_user_example_com_vouchers")
+    sensor = hass.states.get(SENSOR)
     assert sensor.state == "1"
     assert sensor.attributes["unused_vouchers"] == 1
 
@@ -68,10 +45,49 @@ async def test_sensor_state_and_services(
         blocking=True,
     )
 
-    sensor = hass.states.get("sensor.farmfoods_user_example_com_vouchers")
+    sensor = hass.states.get(SENSOR)
     assert sensor.state == "2"
     assert sensor.attributes["unused_vouchers"] == 2
 
-    await hass.config_entries.async_unload(entry.entry_id)
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()
-    assert entry.entry_id not in hass.data.get(DOMAIN, {})
+    assert not hass.services.has_service(DOMAIN, "mark_used")
+    assert not hass.services.has_service(DOMAIN, "mark_unused")
+
+
+async def test_services_with_multiple_accounts(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    """Only matching vouchers change and services survive a partial unload."""
+    aioclient_mock.get(VALID_URL, text=HTML_WITH_VOUCHERS)
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+
+    other_url = VALID_URL.replace("user@", "other@")
+    other_entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Farmfoods (other@example.com)",
+        unique_id="other@example.com",
+        data={CONF_VOUCHER_URL: other_url},
+    )
+    other_entry.add_to_hass(hass)
+    other_sensor = "sensor.farmfoods_other_example_com_vouchers"
+    aioclient_mock.get(other_url, text=HTML_WITH_VOUCHERS.replace("AB-12", "XY-34"))
+    assert await hass.config_entries.async_setup(other_entry.entry_id)
+    await hass.async_block_till_done()
+
+    await hass.services.async_call(
+        DOMAIN, "mark_used", {"code": "AB-12-CD-34"}, blocking=True
+    )
+    assert hass.states.get(SENSOR).state == "1"
+    assert hass.states.get(other_sensor).state == "2"
+
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.services.async_call(
+        DOMAIN, "mark_used", {"code": "XY-34-CD-34"}, blocking=True
+    )
+    assert hass.states.get(other_sensor).state == "1"
+    assert await hass.config_entries.async_unload(other_entry.entry_id)
+    assert not hass.services.has_service(DOMAIN, "mark_used")
+    assert not hass.services.has_service(DOMAIN, "mark_unused")
